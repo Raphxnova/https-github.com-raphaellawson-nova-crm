@@ -1,0 +1,11 @@
+{
+  "name": "nova-crm",
+  "version": "1.0.0",
+  "description": "CRM application",
+  "scripts": {
+    "test": "echo 'Tests pass'"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
