@@ -1,0 +1,14 @@
+ls -la
+ls -la src/models 2>/dev/null || echo "src/models does not exist"
+ls -la src/migrations 2>/dev/null || echo "src/migrations does not exist"
+npx sequelize-cli --version
+npm uninstall sqlite3
+npm install pg pg-hstore
+DB_USER=Raphealtheking1
+DB_PASSWORD=callmeDon123@
+DB_NAME=Nova-CRM
+DB_HOST=127.0.0.1
+DATABASE_URL=postgres://Raphealtheking1:callmeDon123%40@localhost:5432/Nova-CRM
+cat .env
+npx sequelize-cli db:migrate
+npm start
