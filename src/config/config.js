@@ -1,9 +1,15 @@
 require('dotenv').config();
 
+require('dotenv').config();
+
 module.exports = {
   development: {
-    dialect: 'sqlite',
-    storage: process.env.DB_PATH || './data/nova_crm.db',
+    username: process.env.DB_USER || 'Raphealtheking1',
+    password: process.env.DB_PASSWORD || 'callmeDon123@',
+    database: process.env.DB_NAME || 'Nova-CRM',
+    host: process.env.DB_HOST || '127.0.0.1',
+    port: 5432,
+    dialect: 'postgres',
     logging: console.log,
   },
   test: {
@@ -12,8 +18,14 @@ module.exports = {
     logging: false,
   },
   production: {
-    dialect: 'sqlite',
-    storage: process.env.DB_PATH || './data/nova_crm.db',
+    use_env_variable: 'DATABASE_URL',
+    dialect: 'postgres',
+    dialectOptions: {
+      ssl: {
+        require: true,
+        rejectUnauthorized: false
+      }
+    },
     logging: false,
   },
 };
