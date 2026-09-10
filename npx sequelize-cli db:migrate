@@ -1,1 +1,1 @@
-npx sequelize-cli db:migrate
+npm install pg pg-hstore
