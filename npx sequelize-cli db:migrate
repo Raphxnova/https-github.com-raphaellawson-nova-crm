@@ -1,1 +1,2 @@
-npm install pg pg-hstore
+npm start install
+http://localhost:3000
