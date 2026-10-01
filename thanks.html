@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Request received | Nova-CRM</title>
+    <meta name="description" content="Thanks for contacting Nova-CRM. We'll reach out within one business day." />
+    <style>
+      :root {
+        --bg: #0a1020;
+        --panel: #121a2d;
+        --text: #e7ecf7;
+        --muted: #b6c1d9;
+        --primary: #5eead4;
+        --primary-strong: #2dd4bf;
+        --line: rgba(255,255,255,0.08);
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(180deg, #0a1020 0%, #0d1428 100%);
+        color: var(--text);
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      .card {
+        max-width: 620px;
+        width: min(90vw, 620px);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 32px 28px;
+        text-align: center;
+        box-shadow: 0 18px 50px rgba(0,0,0,0.25);
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: clamp(2rem, 4vw, 3rem);
+        letter-spacing: -0.04em;
+      }
+
+      p {
+        margin: 0 0 18px;
+        color: var(--muted);
+        font-size: 1.05rem;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        border-radius: 12px;
+        padding: 14px 20px;
+        font-weight: 800;
+        text-decoration: none;
+        color: #07131b;
+        background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Request received</h1>
+      <p>Thanks for reaching out. We’ll get back to you within one business day.</p>
+      <a class="btn" href="/">Back to Nova-CRM</a>
+    </div>
+  </body>
+</html>
