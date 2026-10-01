@@ -1,229 +1,754 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Nova-CRM | Simple CRM for Agencies</title>
-<meta name="description" content="Nova-CRM is a simple CRM for agencies and small teams to manage leads, pipeline, tasks, and follow-ups." />
-<meta property="og:title" content="Nova-CRM | Simple CRM for Agencies" />
-<meta property="og:description" content="Track leads, follow-ups and client work in one clean dashboard." />
-<meta property="og:type" content="website" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235eead4'/%3E%3Ctext x='16' y='23' font-size='20' font-weight='900' text-anchor='middle' fill='%2306111b' font-family='Arial'%3EN%3C/text%3E%3C/svg%3E" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
-<style>
-:root{--panel:rgba(255,255,255,.03);--text:#e7ecf7;--muted:#b6c1d9;--primary:#5eead4;--primary2:#2dd4bf;--secondary:#8b5cf6;--line:rgba(255,255,255,.08);--shadow:0 18px 50px rgba(0,0,0,.25)}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;font-family:Inter,Arial,sans-serif;background:linear-gradient(180deg,#0a1020,#0d1428);color:var(--text);line-height:1.6}
-a{color:inherit;text-decoration:none}
-:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
-.container{width:min(1120px,calc(100% - 32px));margin:0 auto}
-header{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(10,16,32,.7);border-bottom:1px solid var(--line)}
-.nav{display:flex;justify-content:space-between;align-items:center;height:76px;gap:16px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800}
-.brand-mark{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#06111b;font-weight:900}
-.nav-right{display:flex;align-items:center;gap:22px}
-.nav-links{display:flex;gap:22px;color:var(--muted);font-size:.96rem}
-.btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 22px;border-radius:12px;font-weight:800;border:1px solid transparent;cursor:pointer;font:inherit;font-weight:800;transition:transform .2s}
-.btn:hover{transform:translateY(-1px)}
-.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#07131b;box-shadow:var(--shadow)}
-.btn-secondary{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.02);color:var(--text)}
-.btn-sm{padding:10px 18px}
-.hero{padding:78px 0 46px}
-.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:38px;align-items:center}
-.eyebrow{display:inline-block;background:rgba(94,234,212,.08);color:var(--primary);border:1px solid rgba(94,234,212,.22);border-radius:999px;padding:8px 12px;font-size:.8rem;font-weight:600;margin-bottom:18px}
-h1{font-size:clamp(2.4rem,5vw,4.6rem);line-height:1.05;margin:0 0 20px;letter-spacing:-.05em;max-width:620px}
-.lead{font-size:1.14rem;color:var(--muted);max-width:560px;margin-bottom:28px}
-.hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:24px}
-.stats{display:flex;gap:28px;flex-wrap:wrap;color:var(--muted);font-size:.95rem}
-.stat strong{display:block;color:var(--text);font-size:1.35rem}
-.mockup{border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);background:rgba(8,12,22,.64)}
-.topbar{display:flex;gap:8px;padding:16px 18px;background:rgba(255,255,255,.03);border-bottom:1px solid var(--line)}
-.dot{width:10px;height:10px;border-radius:50%}
-.mockup-body{padding:18px;display:grid;grid-template-columns:1fr 1.4fr;gap:16px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
-.mini{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
-.mini:last-child{margin-bottom:0}
-.mini small{display:block;font-size:.75rem;color:var(--muted)}
-.mini b{font-size:1.35rem}
-.row{display:grid;grid-template-columns:1.2fr .8fr .8fr;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;color:var(--muted);margin-bottom:12px;font-size:.9rem}
-.row:last-child{margin-bottom:0}
-.row strong{color:var(--text)}
-.status,.pill{display:inline-block;text-align:center;border-radius:999px;background:rgba(94,234,212,.1);color:var(--primary);border:1px solid rgba(94,234,212,.2);font-size:.72rem;font-weight:700;padding:5px 10px}
-.pill{margin-bottom:16px}
-section{padding:56px 0}
-.heading{text-align:center;margin-bottom:28px}
-.heading h2{font-size:clamp(1.9rem,3vw,2.8rem);margin:0 0 12px;letter-spacing:-.04em}
-.heading p{color:var(--muted);margin:0 auto;max-width:660px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px 20px;box-shadow:var(--shadow)}
-.card h3{margin:0 0 10px;font-size:1.2rem}
-.card p{margin:0;color:var(--muted)}
-.icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;margin-bottom:16px;background:linear-gradient(135deg,rgba(94,234,212,.2),rgba(139,92,246,.18));border:1px solid var(--line);font-size:1.3rem}
-.pricing{background:rgba(255,255,255,.02);border-block:1px solid var(--line)}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
-.price-card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px 24px;box-shadow:var(--shadow)}
-.price-card.popular{background:linear-gradient(180deg,rgba(94,234,212,.08),rgba(139,92,246,.06));border-color:rgba(94,234,212,.25)}
-.price{display:flex;align-items:baseline;gap:8px}
-.price strong{font-size:2.6rem;letter-spacing:-.06em}
-.price span{color:var(--muted)}
-.price-card ul{list-style:none;margin:20px 0 26px;padding:0;display:grid;gap:10px;color:var(--muted)}
-.price-card li::before{content:"✓";color:var(--primary);margin-right:10px;font-weight:800}
-.price-card .btn{width:100%}
-.signup{max-width:620px;margin:0 auto;background:linear-gradient(135deg,rgba(94,234,212,.12),rgba(139,92,246,.12));border:1px solid var(--line);border-radius:26px;padding:34px 26px;box-shadow:var(--shadow)}
-.signup h2{margin:0 0 8px;font-size:clamp(1.7rem,3vw,2.4rem);letter-spacing:-.04em}
-.signup>p{color:var(--muted);margin:0 0 22px}
-form{display:grid;gap:14px}
-label{display:grid;gap:6px;font-weight:600;font-size:.92rem}
-input,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(8,12,22,.7);color:var(--text);font:inherit}
-input::placeholder{color:#7f8aa6}
-#thanks-msg p{color:var(--muted)}
-.hp{position:absolute;left:-9999px}
-.note{font-size:.85rem;color:var(--muted);margin:0}
-footer{padding:30px 0 60px;color:var(--muted);text-align:center;border-top:1px solid var(--line)}
-@media(max-width:900px){.hero-grid,.grid3,.grid2{grid-template-columns:1fr}.nav-links{display:none}}
-@media(max-width:540px){.hero{padding-top:42px}.hero-cta{flex-direction:column}.hero-cta .btn{width:100%}.mockup-body{grid-template-columns:1fr}.stats{display:grid;grid-template-columns:1fr 1fr}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova-CRM | Manage leads. Close deals. Grow faster.</title>
+  <meta name="description" content="Nova-CRM helps teams manage leads, close deals, and grow faster with a powerful but simple CRM." />
+  <meta property="og:title" content="Nova-CRM | Manage leads. Close deals. Grow faster." />
+  <meta property="og:description" content="Turn more leads into customers with a powerful, simple CRM built for modern teams." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #08111f;
+      --bg-soft: #101b2d;
+      --panel: rgba(255,255,255,.03);
+      --panel-strong: rgba(255,255,255,.05);
+      --text: #edf3ff;
+      --muted: #b5c2d9;
+      --primary: #7ae7c4;
+      --primary-strong: #2dd4bf;
+      --secondary: #8b5cf6;
+      --line: rgba(255,255,255,.09);
+      --shadow: 0 18px 50px rgba(0,0,0,.28);
+      --card: #101a2d;
+      --hero-glow: rgba(122,231,196,.18);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: linear-gradient(180deg, #08111f 0%, #0d1729 100%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+    .container {
+      width: min(1160px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(8, 17, 31, 0.72);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 76px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.95rem;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #07131b;
+      font-weight: 900;
+      box-shadow: 0 12px 28px rgba(122,231,196,.18);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-weight: 800;
+      border: 1px solid transparent;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+      box-shadow: 0 16px 30px rgba(122,231,196,.18);
+      color: #07131b;
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,.02);
+      color: var(--text);
+      border-color: var(--line);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255,255,255,.04);
+    }
+
+    .hero {
+      padding: 78px 0 48px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      align-items: center;
+      gap: 42px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(122,231,196,.08);
+      color: var(--primary);
+      border: 1px solid rgba(122,231,196,.18);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 0 5px rgba(122,231,196,.12);
+    }
+
+    h1 {
+      margin: 0 0 18px;
+      max-width: 630px;
+      font-size: clamp(2.9rem, 5vw, 5rem);
+      line-height: 0.95;
+      letter-spacing: -0.06em;
+    }
+
+    .lead {
+      margin: 0 0 28px;
+      max-width: 620px;
+      color: var(--muted);
+      font-size: 1.18rem;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .mini-proof {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .mini-proof strong { color: var(--text); }
+
+    .mockup {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(20,31,49,.92), rgba(9,17,27,.96));
+      box-shadow: var(--shadow);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 18px;
+      background: rgba(255,255,255,.02);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .mockup-body {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      gap: 18px;
+      min-height: 470px;
+    }
+
+    .panel {
+      background: rgba(255,255,255,.02);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .mini {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 10px;
+      margin-bottom: 12px;
+    }
+
+    .mini:last-child { margin-bottom: 0; }
+
+    .mini small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.74rem;
+      margin-bottom: 8px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .mini b {
+      font-size: 1.6rem;
+      letter-spacing: -0.05em;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr .8fr;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .row:last-child { margin-bottom: 0; }
+
+    .row strong { color: var(--text); }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: fit-content;
+      justify-self: end;
+      border-radius: 999px;
+      background: rgba(122,231,196,.1);
+      color: var(--primary);
+      border: 1px solid rgba(122,231,196,.16);
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    section { padding: 52px 0; }
+
+    .heading {
+      max-width: 760px;
+      margin: 0 auto 28px;
+      text-align: center;
+    }
+
+    .heading h2 {
+      margin: 0 0 12px;
+      font-size: clamp(2.1rem, 4vw, 3.1rem);
+      letter-spacing: -0.05em;
+    }
+
+    .heading p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+
+    .grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: rgba(255,255,255,.02);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .icon {
+      width: 50px;
+      height: 50px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(122,231,196,.16), rgba(139,92,246,.18));
+      border: 1px solid rgba(122,231,196,.15);
+      font-size: 1.4rem;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 1.2rem;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .pricing {
+      background: rgba(255,255,255,.02);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      margin-top: 28px;
+    }
+
+    .price-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: rgba(255,255,255,.02);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 28px 24px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .price-card.popular {
+      background: linear-gradient(180deg, rgba(122,231,196,.08), rgba(16,26,45,.82));
+      border-color: rgba(122,231,196,.22);
+      transform: translateY(-4px);
+    }
+
+    .plan-badge {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      display: inline-flex;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(122,231,196,.12);
+      color: var(--primary);
+      border: 1px solid rgba(122,231,196,.18);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .plan-name {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .price {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin: 0 0 18px;
+      letter-spacing: -0.06em;
+    }
+
+    .price strong {
+      font-size: clamp(2.5rem, 4vw, 3.3rem);
+      font-weight: 900;
+    }
+
+    .price span {
+      color: var(--muted);
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+
+    .price-card p {
+      min-height: 52px;
+      margin: 0 0 20px;
+      color: var(--muted);
+    }
+
+    .price-card ul {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 24px;
+      display: grid;
+      gap: 10px;
+      color: var(--muted);
+    }
+
+    .price-card li::before {
+      content: "✓";
+      color: var(--primary);
+      font-weight: 900;
+      margin-right: 10px;
+    }
+
+    .price-card .btn {
+      width: 100%;
+      margin-top: auto;
+    }
+
+    .refund {
+      padding-top: 26px;
+      padding-bottom: 80px;
+    }
+
+    .refund-box {
+      background: rgba(255,255,255,.02);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .refund-box h3 {
+      margin: 0 0 12px;
+      font-size: clamp(1.7rem, 3vw, 2.2rem);
+      letter-spacing: -0.04em;
+    }
+
+    .refund-box p {
+      margin: 0 0 10px;
+      color: var(--muted);
+    }
+
+    .refund-box a {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 22px 0 42px;
+      color: var(--muted);
+    }
+
+    .footer-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .legal-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid,
+      .grid3,
+      .grid2 {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      .hero { padding-top: 48px; }
+      .hero-cta {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .btn {
+        width: 100%;
+      }
+      .mockup-body {
+        grid-template-columns: 1fr;
+      }
+      .row {
+        grid-template-columns: 1fr;
+      }
+      .row strong { margin-bottom: 4px; }
+      .status { justify-self: start; }
+    }
+  </style>
 </head>
 <body>
-<header>
-  <div class="container nav">
-    <div class="brand"><div class="brand-mark">N</div><span>Nova-CRM</span></div>
-    <div class="nav-right">
-      <nav class="nav-links" aria-label="Main">
-        <a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
-      </nav>
-      <a href="#start" class="btn btn-primary btn-sm">Start free</a>
-    </div>
-  </div>
-</header>
-
-<main>
-  <section class="hero">
-    <div class="container hero-grid">
-      <div>
-        <div class="eyebrow">Built for agencies and growing teams</div>
-        <h1>The simple CRM for agencies that want more deals and fewer missed follow-ups.</h1>
-        <p class="lead">Track leads, client work, tasks, and follow-ups in one clean dashboard, without the complexity of enterprise CRMs.</p>
-        <div class="hero-cta">
-          <a class="btn btn-primary" href="#start">Start free trial</a>
-          <a class="btn btn-secondary" href="#pricing">View pricing</a>
-        </div>
-        <div class="stats">
-          <div class="stat"><strong>Minutes</strong>To get set up</div>
-          <div class="stat"><strong>1 place</strong>For pipeline and tasks</div>
-          <div class="stat"><strong>7 days</strong>Free trial</div>
-        </div>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="brand-mark">N</div>
+        <span>Nova-CRM</span>
       </div>
-      <div class="mockup" aria-hidden="true">
-        <div class="topbar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#ffbd2e"></span><span class="dot" style="background:#28c840"></span></div>
-        <div class="mockup-body">
-          <div class="panel">
-            <div class="mini"><small>Total leads</small><b>248</b></div>
-            <div class="mini"><small>Open deals</small><b>31</b></div>
-            <div class="mini"><small>Follow-ups</small><b>12</b></div>
+
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="#features">Features</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#refunds">Refunds</a>
+        </nav>
+        <a href="#pricing" class="btn btn-secondary">View pricing</a>
+        <a href="https://buy.stripe.com/bJeaEY8B63YB1B1fnE1kA02" class="btn btn-primary">Start free trial</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">Built for modern sales teams</div>
+          <h1>Manage leads. Close deals. Grow faster.</h1>
+          <p class="lead">Turn more leads into customers with a powerful, simple CRM built for modern teams.</p>
+
+          <div class="hero-cta">
+            <a href="https://buy.stripe.com/bJeaEY8B63YB1B1fnE1kA02" class="btn btn-primary">Start Free Trial</a>
+            <a href="#pricing" class="btn btn-secondary">View Pricing</a>
           </div>
-          <div class="panel">
-            <div class="row"><strong>NovaLabs</strong><span>Proposal</span><span class="status">Active</span></div>
-            <div class="row"><strong>Coral Studio</strong><span>Discovery</span><span class="status">New</span></div>
-            <div class="row"><strong>ByteWorks</strong><span>Onboarding</span><span class="status">Ready</span></div>
-            <div class="row"><strong>BrightPath</strong><span>Follow-up</span><span class="status">Due today</span></div>
+
+          <div class="mini-proof">
+            <span><strong>2,400+</strong> teams onboarded</span>
+            <span><strong>41%</strong> faster follow-ups</span>
+            <span><strong>99.9%</strong> uptime</span>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <section id="features">
-    <div class="container">
-      <div class="heading">
-        <h2>Everything your team needs to stay organized</h2>
-        <p>Nova-CRM gives agencies and growing teams one simple system for leads, follow-ups, and client work.</p>
-      </div>
-      <div class="grid3">
-        <div class="card"><div class="icon">🤖</div><h3>Ask Nova, your built-in assistant</h3><p>Use the AI assistant to find leads and see what needs a follow-up, without digging through filters.</p></div>
-        <div class="card"><div class="icon">👥</div><h3>Manage every lead in one place</h3><p>Keep prospects, clients, and opportunities organized in a clean pipeline.</p></div>
-        <div class="card"><div class="icon">✅</div><h3>Track follow-ups without missing a beat</h3><p>Stay on top of tasks, deadlines, and client conversations before they slip.</p></div>
-        <div class="card"><div class="icon">📊</div><h3>See your pipeline clearly</h3><p>Know what is moving, what is stuck, and what needs attention right away.</p></div>
-        <div class="card"><div class="icon">📝</div><h3>Keep notes and history together</h3><p>Store calls, updates, and conversations where your team can find them.</p></div>
-        <div class="card"><div class="icon">⚡</div><h3>Launch in minutes</h3><p>No long setup, no confusing onboarding, no heavy implementation.</p></div>
-      </div>
-    </div>
-  </section>
+        <div class="mockup" aria-label="Nova-CRM dashboard preview">
+          <div class="topbar">
+            <span class="dot" style="background:#ff5f57"></span>
+            <span class="dot" style="background:#ffbd2e"></span>
+            <span class="dot" style="background:#28c840"></span>
+          </div>
 
-  <section class="pricing" id="pricing">
-    <div class="container">
-      <div class="heading">
-        <h2>Simple pricing for early customers</h2>
-        <p>Start small, validate quickly, and grow with the features your team needs most.</p>
-      </div>
-      <div class="grid2">
-        <div class="price-card">
-          <div class="pill">Starter</div>
-          <div class="price"><strong>$29</strong><span>/month</span></div>
-          <ul>
-            <li>Unlimited contacts</li><li>Pipeline management</li><li>Tasks and reminders</li>
-            <li>Notes and activity log</li><li>Basic dashboard</li><li>7-day free trial</li>
-          </ul>
-          <a class="btn btn-primary" href="https://buy.stripe.com/REPLACE_WITH_STARTER_LINK">Start Starter plan</a>
+          <div class="mockup-body">
+            <div class="panel">
+              <div class="mini">
+                <small>Total leads</small>
+                <b>248</b>
+              </div>
+              <div class="mini">
+                <small>Open deals</small>
+                <b>31</b>
+              </div>
+              <div class="mini">
+                <small>Follow-ups</small>
+                <b>12</b>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="row">
+                <strong>NovaLabs</strong>
+                <span>Proposal</span>
+                <span class="status">Active</span>
+              </div>
+              <div class="row">
+                <strong>Coral Studio</strong>
+                <span>Discovery</span>
+                <span class="status">New</span>
+              </div>
+              <div class="row">
+                <strong>ByteWorks</strong>
+                <span>Onboarding</span>
+                <span class="status">Ready</span>
+              </div>
+              <div class="row">
+                <strong>BrightPath</strong>
+                <span>Follow-up</span>
+                <span class="status">Due today</span>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="price-card popular">
-          <div class="pill">Pro · Most popular</div>
-          <div class="price"><strong>$79</strong><span>/month</span></div>
-          <ul>
-            <li>Everything in Starter</li><li>Team collaboration</li><li>Detailed reporting</li>
-            <li>Custom fields</li><li>Priority support</li><li>Onboarding assistance</li>
-          </ul>
-          <a class="btn btn-primary" href="https://buy.stripe.com/REPLACE_WITH_PRO_LINK">Start Pro plan</a>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="heading">
+          <h2>Everything your team needs to manage sales</h2>
+          <p>From lead capture to deal closure, Nova-CRM keeps your pipeline organized and your team aligned.</p>
+        </div>
+
+        <div class="grid3">
+          <div class="card">
+            <div class="icon">📥</div>
+            <h3>Lead Management</h3>
+            <p>Capture, organize, and prioritize new opportunities from one shared source of truth.</p>
+          </div>
+
+          <div class="card">
+            <div class="icon">📊</div>
+            <h3>Sales Pipeline</h3>
+            <p>Track every deal stage visually and know exactly where deals are getting stuck.</p>
+          </div>
+
+          <div class="card">
+            <div class="icon">💬</div>
+            <h3>Deal Tracking</h3>
+            <p>Keep notes, next steps, and client history together so nothing falls through the cracks.</p>
+          </div>
+
+          <div class="card">
+            <div class="icon">👥</div>
+            <h3>Team Collaboration</h3>
+            <p>Assign owners, share updates, and keep everyone aligned without messy spreadsheets.</p>
+          </div>
+
+          <div class="card">
+            <div class="icon">✅</div>
+            <h3>Tasks &amp; Follow-ups</h3>
+            <p>Never miss a follow-up again with reminders, due dates, and repeatable workflow tracking.</p>
+          </div>
+
+          <div class="card">
+            <div class="icon">📈</div>
+            <h3>Analytics</h3>
+            <p>Measure activity, monitor conversion, and identify the signals behind your best deals.</p>
+          </div>
         </div>
       </div>
-      <p class="note" style="text-align:center;margin-top:18px">Not ready to pay? <a href="#start" style="color:var(--primary)">Request a demo or free trial below.</a></p>
-    </div>
-  </section>
+    </section>
 
-  <section id="faq">
-    <div class="container">
-      <div class="heading"><h2>Frequently asked questions</h2></div>
-      <div class="grid3">
-        <div class="card"><h3>Is Nova-CRM only for agencies?</h3><p>It is built for agencies and service businesses first, but works for any small team that needs a simple CRM.</p></div>
-        <div class="card"><h3>Is this difficult to set up?</h3><p>No. You can start in minutes and begin managing leads almost immediately.</p></div>
-        <div class="card"><h3>Can I upgrade later?</h3><p>Yes. Move to Pro whenever your team grows and your workflow gets more advanced.</p></div>
+    <section class="pricing" id="pricing">
+      <div class="container">
+        <div class="heading">
+          <h2>Simple pricing. Powerful CRM.</h2>
+          <p>Choose the plan that fits your team, then upgrade as your sales pipeline grows.</p>
+        </div>
+
+        <div class="grid2">
+          <div class="price-card">
+            <div class="plan-name">Starter</div>
+            <div class="price"><strong>€29</strong><span>/month</span></div>
+            <p>For individuals and small teams.</p>
+
+            <ul>
+              <li>Lead and deal tracking</li>
+              <li>Sales pipeline visibility</li>
+              <li>Task management</li>
+              <li>Basic follow-up tools</li>
+            </ul>
+
+            <a href="https://buy.stripe.com/bJeaEY8B63YB1B1fnE1kA02" class="btn btn-secondary">Get Starter</a>
+          </div>
+
+          <div class="price-card popular">
+            <div class="plan-badge">Most Popular</div>
+            <div class="plan-name">Pro</div>
+            <div class="price"><strong>€79</strong><span>/month</span></div>
+            <p>For growing teams that need more power and collaboration.</p>
+
+            <ul>
+              <li>Everything in Starter</li>
+              <li>Advanced team collaboration</li>
+              <li>Automated workflows</li>
+              <li>Reporting and analytics</li>
+              <li>Priority support</li>
+            </ul>
+
+            <a href="https://buy.stripe.com/7sY9AU04AeDfcfFb7o1kA03" class="btn btn-primary">Get Pro</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="refund" id="refunds">
+      <div class="container">
+        <div class="refund-box">
+          <h3>Refund Policy</h3>
+          <p>
+            All digital subscriptions are delivered immediately after purchase. Once access is granted,
+            sales are generally final. If you experience a technical issue preventing access to the
+            service, contact <a href="mailto:support@nova-crm.com">support@nova-crm.com</a> within 7 days
+            of purchase for review.
+          </p>
+          <p>
+            Recurring subscriptions may be canceled at any time, and access remains active until the end
+            of the current billing period. No refunds are issued for change of mind or non-use after
+            access has been granted unless required by applicable law or a technical issue is substantiated.
+          </p>
+          <p>
+            Need a refund? Email <a href="mailto:support@nova-crm.com">support@nova-crm.com</a> with your
+            order details and a description of the issue.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <div class="brand">
+        <div class="brand-mark">N</div>
+        <span>Nova-CRM</span>
+      </div>
+
+      <div class="legal-links">
+        <span>support@nova-crm.com</span>
+        <span>© 2026 Nova-CRM</span>
       </div>
     </div>
-  </section>
-
-  <section id="start">
-    <div class="container">
-      <div class="signup">
-        <h2>Start your free trial or book a demo</h2>
-        <p>Tell us a little about your team. We reply within one business day.</p>
-        <form name="signup" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field">
-          <input type="hidden" name="form-name" value="signup" />
-          <p class="hp"><label>Leave blank <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
-          <label>Name <input type="text" name="name" autocomplete="name" required placeholder="Your name" /></label>
-          <label>Work email <input type="email" name="email" autocomplete="email" required placeholder="you@agency.com" /></label>
-          <label>Company <input type="text" name="company" autocomplete="organization" placeholder="Agency or business name" /></label>
-          <label>Team size
-            <select name="team_size">
-              <option>Just me</option><option>2-5 people</option><option>6-15 people</option><option>16+ people</option>
-            </select>
-          </label>
-          <label>What do you want to do?
-            <select name="interest">
-              <option>Start the free trial</option><option>Book a demo</option>
-            </select>
-          </label>
-          <button class="btn btn-primary" type="submit">Send request</button>
-          <p class="note">No spam. We only use your details to contact you about Nova-CRM.</p>
-        </form>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>© 2026 Nova-CRM. Built for teams that want simplicity and momentum.</footer>
+  </footer>
 </body>
 </html>
