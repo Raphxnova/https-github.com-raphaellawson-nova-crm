@@ -1,15 +1,14 @@
 {
+  {
   "name": "nova-crm-landing",
   "version": "1.0.0",
   "private": true,
-  ""scripts": {
-  "dev": "next dev",
-  "build": "next build",
-  "start": "next start",
-  "lint": "next lint",
-  "test": "node --test"
-},
-    
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test": "node --test"
   },
   "dependencies": {
     "next": "14.2.15",
@@ -21,3 +20,4 @@
     "eslint-config-next": "14.2.15"
   }
 }
+
