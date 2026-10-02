@@ -8,8 +8,8 @@
 DB_HOST=localhost
 DB_PORT=5432
 DB_NAME=nova_crm_dev
-DB_USER=postgres
-DB_PASSWORD=dev_password
+DB_USER=TheboseDon
+DB_PASSWORD=callmeRapheal1@
 DB_TIMEZONE=Europe/Dublin
 NODE_ENV=development
 ```
@@ -20,8 +20,8 @@ NODE_ENV=development
 DB_HOST=your-prod-server.com
 DB_PORT=5432
 DB_NAME=nova_crm_prod
-DB_USER=prod_user
-DB_PASSWORD=strong_password
+DB_USER=TheboseDon
+DB_PASSWORD=callmeRapheal1@
 DB_TIMEZONE=Europe/Dublin
 NODE_ENV=production
 ```
@@ -32,8 +32,8 @@ NODE_ENV=production
 DB_HOST=localhost
 DB_PORT=5432
 DB_NAME=nova_crm_test
-DB_USER=postgres
-DB_PASSWORD=test_password
+DB_USER=TheboseDon
+DB_PASSWORD=callmeRapheal1
 DB_TIMEZONE=Europe/Dublin
 NODE_ENV=test
 ```
@@ -44,8 +44,8 @@ NODE_ENV=test
 DB_HOST=staging-server.com
 DB_PORT=5432
 DB_NAME=nova_crm_staging
-DB_USER=staging_user
-DB_PASSWORD=staging_password
+DB_USER=TheboseDon
+DB_PASSWORD=callmeRapheal1
 DB_TIMEZONE=Europe/Dublin
 NODE_ENV=staging
 ```
@@ -99,7 +99,7 @@ postgresql://postgres:dev_password@localhost:5432/nova_crm_dev?timezone=Europe/D
 ## Security Notes
 
 ⚠️ **IMPORTANT:**
-- Never commit `.env` files with real credentials
+- Never commit .gitignore files with real credentials
 - Use environment variables in CI/CD pipelines
 - Rotate passwords regularly
 - Use strong, unique passwords for each environment
