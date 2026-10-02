@@ -8,8 +8,8 @@
 DB_HOST=localhost
 DB_PORT=5432
 DB_NAME=nova_crm_dev
-DB_USER=TheboseDon
-DB_PASSWORD=callmeRapheal1@
+DB_USER=your_username_here
+DB_PASSWORD=your_password_here
 DB_TIMEZONE=Europe/Dublin
 NODE_ENV=development
 ```
@@ -20,8 +20,8 @@ NODE_ENV=development
 DB_HOST=your-prod-server.com
 DB_PORT=5432
 DB_NAME=nova_crm_prod
-DB_USER=TheboseDon
-DB_PASSWORD=callmeRapheal1@
+DB_USER=your_username_here
+DB_PASSWORD=your_password_here
 DB_TIMEZONE=Europe/Dublin
 NODE_ENV=production
 ```
@@ -32,8 +32,8 @@ NODE_ENV=production
 DB_HOST=localhost
 DB_PORT=5432
 DB_NAME=nova_crm_test
-DB_USER=TheboseDon
-DB_PASSWORD=callmeRapheal1
+DB_USER=your_username_here
+DB_PASSWORD=your_password_here
 DB_TIMEZONE=Europe/Dublin
 NODE_ENV=test
 ```
@@ -44,8 +44,8 @@ NODE_ENV=test
 DB_HOST=staging-server.com
 DB_PORT=5432
 DB_NAME=nova_crm_staging
-DB_USER=TheboseDon
-DB_PASSWORD=callmeRapheal1
+DB_USER=your_username_here
+PASSWORD=your_password_he
 DB_TIMEZONE=Europe/Dublin
 NODE_ENV=staging
 ```
