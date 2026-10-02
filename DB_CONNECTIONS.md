@@ -56,19 +56,19 @@ NODE_ENV=staging
 
 **Development:**
 ```bash
-npm run dev
+package.json run dev
 # Uses .env file with dev-db settings
 ```
 
 **Production:**
 ```bash
-npm run start
+package.json run start
 # Uses production database settings
 ```
 
 **Testing:**
 ```bash
-npm run test
+package.json run test
 # Uses test database settings
 ```
 
@@ -109,8 +109,8 @@ postgresql://postgres:dev_password@localhost:5432/nova_crm_dev?timezone=Europe/D
 
 ```bash
 # Test database connection
-npm run db:test
+package.json run db:test
 
 # View connection details
-npm run db:status
+package.json run db:status
 ```
