@@ -3,6 +3,6 @@ data/
 .env
 .DS_Store
 *.log
-npm-debug.log*
+package.json-debug.log*
 .env.local
 .env.*.local
