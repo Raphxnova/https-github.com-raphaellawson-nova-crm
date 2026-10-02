@@ -26,7 +26,7 @@ jobs:
           node-version: '18'
 
       - name: Install dependencies
-        run: npm install
+        run: package.json  install
 
       - name: Run tests
-        run: npm test
+        run: package.json  test
