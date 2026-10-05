@@ -1,6 +1,6 @@
    name: CI Pipeline
 
- on:
+on:
   push:
     branches: [main, develop]
   pull_request:
@@ -33,4 +33,3 @@ jobs:
 
       - name: Build
         run: pnpm build
-      
