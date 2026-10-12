@@ -54,15 +54,8 @@ export default function HomePage() {
               <a href="#refunds">Refunds</a>
             </nav>
 
-            <a href="#pricing" className="btn btn-secondary">
-              View pricing
-            </a>
-            <a
-              href="https://buy.stripe.com/bJeaEY8B63YB1B1fnE1kA02"
-              className="btn btn-primary"
-            >
-              Start free trial
-            </a>
+            <a href="/login" className="btn btn-secondary">Sign in</a>
+            <a href="/signup" className="btn btn-primary">Create account</a>
           </div>
         </div>
       </header>
@@ -78,27 +71,15 @@ export default function HomePage() {
               </p>
 
               <div className="hero-cta">
-                <a
-                  href="https://buy.stripe.com/bJeaEY8B63YB1B1fnE1kA02"
-                  className="btn btn-primary"
-                >
-                  Start Free Trial
-                </a>
+                <a href="/signup" className="btn btn-primary">Create your account</a>
                 <a href="#pricing" className="btn btn-secondary">
                   View Pricing
                 </a>
               </div>
 
               <div className="mini-proof">
-                <span>
-                  <strong>2,400+</strong> teams onboarded
-                </span>
-                <span>
-                  <strong>41%</strong> faster follow-ups
-                </span>
-                <span>
-                  <strong>99.9%</strong> uptime
-                </span>
+                <span><strong>One workspace</strong> for leads and deals</span>
+                <span><strong>Clear next steps</strong> for every opportunity</span>
               </div>
             </div>
 
