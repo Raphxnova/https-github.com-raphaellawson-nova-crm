@@ -1,16 +1,14 @@
 require('dotenv').config();
 
-require('dotenv').config();
-
 module.exports = {
   development: {
-    username: process.env.DB_USER || 'Raphealtheking1',
-    password: process.env.DB_PASSWORD || 'callmeDon123@',
-    database: process.env.DB_NAME || 'Nova-CRM',
+    username: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME || 'nova_crm',
     host: process.env.DB_HOST || '127.0.0.1',
-    port: 5432,
+    port: Number(process.env.DB_PORT || 5432),
     dialect: 'postgres',
-    logging: console.log,
+    logging: process.env.NODE_ENV === 'development' ? console.log : false,
   },
   test: {
     dialect: 'sqlite',
