@@ -1,5 +1,5 @@
 {
-  "name": "nova-crm-landing",
+  "name": "nova-crm",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -7,15 +7,27 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --test"
+    "test": "node --test",
+    "start:api": "node src/index.js",
+    "dev:api": "NODE_ENV=development node src/index.js",
+    "db:init": "node src/scripts/initDb.js"
   },
   "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
     "next": "14.2.35",
+    "pg": "^8.16.3",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "sequelize": "^6.37.7"
   },
   "devDependencies": {
     "eslint": "^8.57.1",
     "eslint-config-next": "14.2.35"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

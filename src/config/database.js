@@ -1,44 +1,34 @@
 const { Sequelize } = require('sequelize');
 require('dotenv').config();
 
-// PostgreSQL Connection with Dublin Timezone Support
-const sequelize = new Sequelize({
+const isProduction = process.env.NODE_ENV === 'production';
+const dialectOptions = isProduction
+  ? { ssl: { require: true, rejectUnauthorized: false } }
+  : {};
+
+const commonOptions = {
   dialect: 'postgres',
-  host: process.env.DB_HOST || 'localhost',
-  port: process.env.DB_PORT || 5432,
-  database: process.env.DB_NAME || 'nova_crm',
-  username: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  timezone: process.env.DB_TIMEZONE || 'Europe/Dublin',
-  dialectOptions: {
-    useUTC: false,
-    dateStrings: true,
-  },
+  dialectOptions,
+  timezone: process.env.DB_TIMEZONE || 'Europe/Berlin',
   logging: process.env.NODE_ENV === 'development' ? console.log : false,
   define: {
     timestamps: true,
     underscored: true,
-    // Store dates with Dublin timezone
     createdAt: 'created_at',
     updatedAt: 'updated_at',
   },
-  pool: {
-    max: 5,
-    min: 0,
-    acquire: 30000,
-    idle: 10000,
-  },
-});
+  pool: { max: 5, min: 0, acquire: 30000, idle: 10000 },
+};
 
-// Test the connection
-sequelize.authenticate()
-  .then(() => {
-    console.log('✓ PostgreSQL connection established successfully');
-    console.log(`✓ Database timezone: ${process.env.DB_TIMEZONE || 'Europe/Dublin'}`);
-    console.log(`✓ Region: Ireland (GMT/IST)`);
-  })
-  .catch((err) => {
-    console.error('✗ Unable to connect to the database:', err);
-  });
+const sequelize = process.env.DATABASE_URL
+  ? new Sequelize(process.env.DATABASE_URL, commonOptions)
+  : new Sequelize({
+      ...commonOptions,
+      host: process.env.DB_HOST || '127.0.0.1',
+      port: Number(process.env.DB_PORT || 5432),
+      database: process.env.DB_NAME || 'nova_crm',
+      username: process.env.DB_USER,
+      password: process.env.DB_PASSWORD,
+    });
 
 module.exports = sequelize;
