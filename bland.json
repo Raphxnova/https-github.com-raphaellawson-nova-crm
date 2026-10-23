@@ -150,6 +150,14 @@
                 "key": "use_case",
                 "type": "string",
                 "value": "The problem they most want to solve with phone or text agents, in their own words. Empty if none came up."
+              },
+              {
+                "accurateSpelling": true,
+                "id": "24d1263d-ba40-4b84-ab40-d932709d64ed",
+                "key": "  Real Estate  2  E-commerce  3  Marketing Agencies  4  SaaS / Technology  5  Consulting  6  Healthcare  7  Financial Services  8  Automotive  9  Construction  10  General Business",
+                "sensitive": true,
+                "type": "string",
+                "value": "\n\nReal Estate\n\n2\n\nE-commerce\n\n3\n\nMarketing Agencies\n\n4\n\nSaaS / Technology\n\n5\n\nConsulting\n\n6\n\nHealthcare\n\n7\n\nFinancial Services\n\n8\n\nAutomotive\n\n9\n\nConstruction\n\n10\n\nGeneral Business"
               }
             ]
           },
