@@ -209,7 +209,15 @@
               "kind": "dialogue",
               "label": "Select a dialogue"
             },
-            "variables": []
+            "variables": [
+              {
+                "accurateSpelling": false,
+                "id": "074f6594-312f-4e73-9c57-4fc471f19fb8",
+                "key": "",
+                "type": "string",
+                "value": ""
+              }
+            ]
           },
           "id": "6da0ea20-e76f-4ba1-be53-c276488b0fbe",
           "position": {
