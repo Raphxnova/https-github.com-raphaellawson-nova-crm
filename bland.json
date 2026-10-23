@@ -117,11 +117,24 @@
                 "toolType": "custom_tool"
               },
               {
-                "behavior": "feed_context",
+                "behavior": "feed_context_and_route",
                 "definition": {
                   "action": "end_call",
-                  "body": {},
+                  "body": {
+                    "channelConfig": {
+                      "overrides": {},
+                      "shared": true
+                    },
+                    "message": {
+                      "mode": "prompt",
+                      "text": "Briefly thank the customer and close the conversation. Do not ask another question."
+                    },
+                    "reason": "When you dont feel comfortable "
+                  },
                   "description": "End the current call. Use this once the booking is confirmed, or once the person has the answer they came for and has nothing else, and only after you have said goodbye. Do not use it while a booking is half-finished or a question is unanswered.",
+                  "extractVarSettings": {
+                    "sensitiveVariables": {}
+                  },
                   "input_schema": {
                     "properties": {},
                     "required": [],
@@ -129,17 +142,31 @@
                   },
                   "integration": "bland",
                   "name": "End Call",
-                  "response_data": [],
+                  "response_data": [
+                    {
+                      "data": "$",
+                      "name": "conversation_control_result"
+                    }
+                  ],
                   "speech": "Take care.",
                   "timeout": 30000
                 },
                 "description": "End the current call. Use this once the booking is confirmed, or once the person has the answer they came for and has nothing else, and only after you have said goodbye. Do not use it while a booking is half-finished or a question is unanswered.",
-                "excludeResponseFromHistory": false,
+                "excludeResponseFromHistory": true,
                 "id": "mention:3c04b04c-fffd-4ef7-8729-09645c85069e",
                 "isStaging": false,
                 "maxCalls": 0,
                 "name": "End Call",
-                "responsePathways": [],
+                "responsePathways": [
+                  {
+                    "condition": "",
+                    "id": "a74bc1bc-5dbe-491e-ae92-b980aa53986f",
+                    "label": "Default/Webhook Completion",
+                    "targetId": "6da0ea20-e76f-4ba1-be53-c276488b0fbe",
+                    "targetName": "Party tricks",
+                    "variable": ""
+                  }
+                ],
                 "retryLimit": 0,
                 "toolId": "3c04b04c-fffd-4ef7-8729-09645c85069e",
                 "toolType": "custom_tool"
@@ -223,6 +250,42 @@
           "position": {
             "x": 184,
             "y": 184
+          },
+          "type": "scenario"
+        },
+        {
+          "data": {
+            "entry": {
+              "alwaysPick": false,
+              "conditions": [],
+              "description": "Let the Customer give you his offer and if it make a lot of Sense just Add some to it or reason with with him",
+              "label": "",
+              "mode": "llm"
+            },
+            "ignorePreviousExtractions": true,
+            "loopWhile": "He should always be respectful and close deals when it feels appropriate",
+            "mentions": [],
+            "name": "New prompt",
+            "rule": "Deal ,close the deal and send the money to my account",
+            "target": {
+              "kind": "dialogue",
+              "label": "Select a dialogue"
+            },
+            "useAudioExtraction": true,
+            "variables": [
+              {
+                "accurateSpelling": false,
+                "id": "53b94cec-4c45-4724-a8c7-090546cf9700",
+                "key": "",
+                "type": "string",
+                "value": ""
+              }
+            ]
+          },
+          "id": "78c49b1e-8af2-477b-9a67-77d010ee7f13",
+          "position": {
+            "x": 216,
+            "y": 216
           },
           "type": "scenario"
         }
