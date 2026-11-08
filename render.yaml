@@ -1,3 +1,11 @@
+databases:
+  - name: nova-crm-db
+    databaseName: nova_crm
+    user: nova_crm_user
+    plan: basic-256mb
+    region: frankfurt
+    postgresMajorVersion: "16"
+
 services:
   - type: web
     name: nova-crm-api
@@ -21,12 +29,3 @@ services:
         value: Europe/Berlin
       - key: CORS_ORIGIN
         sync: false
-
-  - type: pserv
-    name: nova-crm-db
-    runtime: node
-    region: frankfurt
-    plan: basic-256mb
-    databaseName: nova_crm
-    user: nova_crm_user
-    postgresMajorVersion: "16"
