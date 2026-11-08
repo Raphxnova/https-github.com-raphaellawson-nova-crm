@@ -9,11 +9,12 @@ function hashPassword(password) {
 }
 
 function verifyPassword(password, storedPassword) {
-  if (typeof storedPassword !== 'string') return false;
+  if (typeof password !== 'string' || typeof storedPassword !== 'string') {
+    return false;
+  }
 
-  // Legacy plaintext hashes are upgraded after a successful login.
   if (!storedPassword.startsWith('scrypt:')) {
-    return storedPassword === password;
+    return false;
   }
 
   const [, salt, expectedHex] = storedPassword.split(':');
@@ -73,10 +74,6 @@ const authController = {
       const user = await User.findOne({ where: { email: normalizedEmail } });
       if (!user || !verifyPassword(password, user.password)) {
         return res.status(401).json({ error: 'Invalid email or password' });
-      }
-
-      if (!user.password.startsWith('scrypt:')) {
-        await user.update({ password: hashPassword(password) });
       }
 
       if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
