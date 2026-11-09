@@ -13,7 +13,10 @@ const authMiddleware = (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
+    if (!decoded || !Number.isInteger(decoded.id)) {
+      return res.status(401).json({ error: 'Invalid token' });
+    }
     req.user = decoded;
     return next();
   } catch {

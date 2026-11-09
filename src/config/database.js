@@ -2,13 +2,11 @@ const { Sequelize } = require('sequelize');
 require('dotenv').config();
 
 const isProduction = process.env.NODE_ENV === 'production';
-const dialectOptions = isProduction
-  ? { ssl: { require: true } }
-  : {};
-
 const commonOptions = {
   dialect: 'postgres',
-  dialectOptions,
+  dialectOptions: isProduction
+    ? { ssl: { require: true, rejectUnauthorized: true } }
+    : {},
   timezone: process.env.DB_TIMEZONE || 'Europe/Berlin',
   logging: process.env.NODE_ENV === 'development' ? console.log : false,
   define: {
