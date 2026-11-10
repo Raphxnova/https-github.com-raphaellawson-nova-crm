@@ -17,10 +17,29 @@ jobs:
     name: validate
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: nova_crm_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     env:
       CI: "true"
       NODE_ENV: test
-      JWT_SECRET: ci-test-secret
+      # Test-only values. These are not credentials and must never be reused
+      # for a real deployment. The API refuses to start with a shorter secret.
+      JWT_SECRET: ci-only-jwt-secret-value-32-chars-min
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/nova_crm_test
 
     steps:
       - name: Checkout code
@@ -37,6 +56,16 @@ jobs:
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Check every source file parses
+        run: |
+          set -e
+          files=$(git ls-files '*.js' | grep -E '^(src|tests)/' || true)
+          if [ -z "$files" ]; then
+            echo "No source files found to check"
+            exit 1
+          fi
+          for f in $files; do node --check "$f"; done
 
       - name: Lint
         run: npm run lint
