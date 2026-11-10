@@ -31,6 +31,29 @@ const User = sequelize.define('User', {
     type: DataTypes.ENUM('admin', 'user'),
     defaultValue: 'user',
   },
+  plan: {
+    type: DataTypes.ENUM('free', 'starter', 'pro'),
+    allowNull: false,
+    defaultValue: 'free',
+  },
+  subscriptionStatus: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    defaultValue: 'none',
+  },
+  stripeCustomerId: {
+    type: DataTypes.STRING,
+    allowNull: true,
+    unique: true,
+  },
+  stripeSubscriptionId: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  currentPeriodEnd: {
+    type: DataTypes.DATE,
+    allowNull: true,
+  },
 }, {
   timestamps: true,
   tableName: 'users',

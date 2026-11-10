@@ -1,0 +1,182 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const {
+  startServer,
+  stopServer,
+  request,
+  registerUser,
+  loginUser,
+} = require('./harness');
+
+const WEBHOOK_SECRET = 'whsec_test_only_secret_for_the_suite';
+
+let server;
+let baseUrl;
+let token;
+let userId;
+
+function sign(body, { secret = WEBHOOK_SECRET, timestamp } = {}) {
+  const payload = JSON.stringify(body);
+  const t = timestamp ?? Math.floor(Date.now() / 1000);
+  const signature = crypto
+    .createHmac('sha256', secret)
+    .update(`${t}.${payload}`)
+    .digest('hex');
+  return { payload, header: `t=${t},v1=${signature}` };
+}
+
+async function postWebhook(body, options = {}) {
+  const { payload, header } = sign(body, options);
+  const res = await fetch(`${baseUrl}/api/billing/webhook`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'stripe-signature': header,
+    },
+    body: payload,
+  });
+  return { status: res.status, body: await res.json().catch(() => null) };
+}
+
+function checkoutSession(amount) {
+  return {
+    type: 'checkout.session.completed',
+    data: {
+      object: {
+        client_reference_id: String(userId),
+        amount_total: amount,
+        customer: 'cus_test_123',
+        subscription: 'sub_test_123',
+      },
+    },
+  };
+}
+
+test.before(async () => {
+  ({ server, baseUrl } = await startServer());
+  await registerUser(baseUrl, 'buyer@example.com');
+  const login = await loginUser(baseUrl, 'buyer@example.com');
+  token = login.body.token;
+  userId = login.body.user.id;
+});
+
+test.after(async () => {
+  await stopServer(server);
+});
+
+test('a new account starts on the free plan', async () => {
+  const res = await request(baseUrl, '/api/billing/status', { token });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.plan, 'free');
+  assert.equal(res.body.isPaid, false);
+  assert.equal(res.body.limits.contacts, 50);
+  assert.deepEqual(res.body.usage, { contacts: 0, deals: 0 });
+});
+
+test('the webhook refuses to run when no secret is configured', async () => {
+  const saved = process.env.STRIPE_WEBHOOK_SECRET;
+  delete process.env.STRIPE_WEBHOOK_SECRET;
+
+  const res = await postWebhook(checkoutSession(2900));
+  assert.equal(res.status, 503);
+  assert.match(res.body.error, /not configured/i);
+
+  if (saved !== undefined) process.env.STRIPE_WEBHOOK_SECRET = saved;
+});
+
+test('a webhook with a bad signature is rejected', async () => {
+  process.env.STRIPE_WEBHOOK_SECRET = WEBHOOK_SECRET;
+  const res = await postWebhook(checkoutSession(2900), { secret: 'whsec_wrong_secret' });
+  assert.equal(res.status, 400);
+  assert.equal(res.body.error, 'Invalid webhook signature');
+});
+
+test('a correctly signed but stale webhook is rejected', async () => {
+  process.env.STRIPE_WEBHOOK_SECRET = WEBHOOK_SECRET;
+  const staleTimestamp = Math.floor(Date.now() / 1000) - 600;
+  const res = await postWebhook(checkoutSession(2900), { timestamp: staleTimestamp });
+  assert.equal(res.status, 400);
+});
+
+test('checkout.session.completed upgrades the account to Starter', async () => {
+  process.env.STRIPE_WEBHOOK_SECRET = WEBHOOK_SECRET;
+  const res = await postWebhook(checkoutSession(2900));
+  assert.equal(res.status, 200);
+  assert.equal(res.body.received, true);
+  assert.equal(res.body.plan, 'starter');
+
+  const status = await request(baseUrl, '/api/billing/status', { token });
+  assert.equal(status.body.plan, 'starter');
+  assert.equal(status.body.isPaid, true);
+  assert.equal(status.body.subscriptionStatus, 'active');
+  assert.equal(status.body.limits.contacts, 1000);
+});
+
+test('an unknown event type is acknowledged without changing anything', async () => {
+  process.env.STRIPE_WEBHOOK_SECRET = WEBHOOK_SECRET;
+  const res = await postWebhook({ type: 'customer.created', data: { object: {} } });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.handled, false);
+});
+
+test('a cancelled subscription drops the account back to free', async () => {
+  process.env.STRIPE_WEBHOOK_SECRET = WEBHOOK_SECRET;
+  const res = await postWebhook({
+    type: 'customer.subscription.deleted',
+    data: {
+      object: {
+        id: 'sub_test_123',
+        customer: 'cus_test_123',
+        metadata: { userId: String(userId) },
+        status: 'canceled',
+      },
+    },
+  });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.plan, 'free');
+
+  const status = await request(baseUrl, '/api/billing/status', { token });
+  assert.equal(status.body.plan, 'free');
+  assert.equal(status.body.isPaid, false);
+  assert.equal(status.body.subscriptionStatus, 'canceled');
+});
+
+test('plan limits are enforced only when switched on', async () => {
+  const contact = {
+    firstName: 'Ada',
+    lastName: 'Lovelace',
+    email: 'ada@acme.test',
+  };
+
+  const whileOff = await request(baseUrl, '/api/contacts', {
+    method: 'POST',
+    token,
+    body: contact,
+  });
+  assert.equal(whileOff.status, 201);
+
+  process.env.ENABLE_PLAN_LIMITS = 'true';
+  process.env.PLAN_FREE_MAX_CONTACTS = '1';
+
+  try {
+    const blocked = await request(baseUrl, '/api/contacts', {
+      method: 'POST',
+      token,
+      body: { ...contact, email: 'grace@acme.test' },
+    });
+    assert.equal(blocked.status, 402);
+    assert.equal(blocked.body.code, 'plan_limit_reached');
+    assert.equal(blocked.body.limit, 1);
+  } finally {
+    delete process.env.ENABLE_PLAN_LIMITS;
+    delete process.env.PLAN_FREE_MAX_CONTACTS;
+  }
+
+  const after = await request(baseUrl, '/api/contacts', {
+    method: 'POST',
+    token,
+    body: { ...contact, email: 'grace@acme.test' },
+  });
+  assert.equal(after.status, 201);
+});
