@@ -35,9 +35,12 @@ function enforcePlanLimit(resource) {
 
       return next();
     } catch (error) {
-      // A failed count must not break the CRM, so log and allow the request.
+      // Fail closed: if the entitlement lookup fails, do not grant an unverified write.
       console.error('Plan limit check failed:', error.message);
-      return next();
+      return res.status(503).json({
+        error: 'Plan limits could not be verified. Please retry shortly.',
+        code: 'plan_check_unavailable',
+      });
     }
   };
 }
