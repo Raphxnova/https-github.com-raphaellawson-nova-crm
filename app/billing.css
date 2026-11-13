@@ -1,0 +1,52 @@
+.billing-panel {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  margin: 26px 0;
+  background: rgba(255, 255, 255, .025);
+}
+
+.billing-headline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.billing-headline h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: -.03em;
+}
+
+.billing-usage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.billing-usage .mini {
+  margin-bottom: 0;
+}
+
+.billing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.billing-panel .auth-copy {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .billing-usage {
+    grid-template-columns: 1fr;
+  }
+
+  .billing-actions {
+    flex-direction: column;
+  }
+}
