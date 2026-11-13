@@ -62,13 +62,15 @@ the `ALTER TABLE`.
 
 ## How a payment is matched to an account
 
-In order, `src/controllers/billingController.js` tries:
+In order, `src/controllers/billingController.js` tries to identify the account:
 
 1. `client_reference_id` — the user id. Best option.
 2. `metadata.userId`.
-3. `metadata.plan` for the plan name.
-4. The customer's email, matched against the `users` table.
-5. A previously stored `stripeCustomerId`.
+3. The customer's email, matched against the `users` table.
+4. A previously stored `stripeCustomerId`.
+
+`metadata.plan` is not one of these. It only says which plan was bought, never
+who bought it, so it can never stand in for an account identifier.
 
 Then the plan comes from `metadata.plan`, then `STRIPE_PRICE_STARTER` /
 `STRIPE_PRICE_PRO`, then the amount: **2900 → Starter, 7900 → Pro**. The amount
@@ -80,9 +82,12 @@ To make the match reliable, add this to each Payment Link's URL:
 ?client_reference_id=<the signed-in user's id>
 ```
 
-or set `plan` metadata on the link in the dashboard. Without either, a customer
-whose checkout email differs from their account email will pay and stay on the
-free plan — the webhook logs `no matching user` in that case.
+An account identifier is required. Without one, a customer whose checkout email
+differs from their account email will pay and stay on the free plan — the
+webhook logs `no matching user` in that case.
+
+The upgrade buttons on the dashboard already append `client_reference_id`, so
+anything started from there is always attributed.
 
 ## Testing locally
 
@@ -94,6 +99,19 @@ stripe trigger checkout.session.completed
 
 The test suite covers the same paths without Stripe: `tests/billing.test.js`
 signs its own events with `node:crypto`.
+
+## Known limitations
+
+- **The cap check is not transactional.** It counts, then the request inserts,
+  in two separate queries. Two requests arriving at the same instant can both
+  pass and leave an account a row or two over its cap. Closing that properly
+  means running the count and the insert inside one transaction, which touches
+  every create controller; it is left out while caps are off by default.
+- **Entitlements lapse 24 hours after `currentPeriodEnd`** if no renewal webhook
+  arrives, so a lost event cannot keep a cancelled account on a paid plan.
+- **`checkout.session.completed` is ignored while `payment_status` is unpaid.**
+  Asynchronous payment methods report the session before the money lands; the
+  plan is granted by the `customer.subscription.*` events that follow.
 
 ## Deliberately not built
 

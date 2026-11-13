@@ -25,6 +25,11 @@ const PLANS = {
 const PAID_PLANS = ['starter', 'pro'];
 const ACTIVE_STATUSES = ['active', 'trialing'];
 
+// Stripe normally renews before the stored period ends. If a renewal webhook is
+// late or lost, this window keeps a paying customer working instead of cutting
+// them off the moment the clock ticks over.
+const PERIOD_GRACE_MS = 24 * 60 * 60 * 1000;
+
 // Amounts are in the smallest currency unit and match the two live payment
 // links: Starter at EUR 29, Pro at EUR 79. Override with metadata.plan on the
 // Stripe object if the prices ever change.
@@ -51,14 +56,28 @@ function limitsFor(plan) {
 }
 
 // The plan actually in force right now. Admins are never limited; a paid plan
-// only counts while its subscription is active or trialing.
+// only counts while its subscription is live and its period has not run out, so
+// a lost renewal webhook cannot keep a cancelled account on a paid plan.
 function effectivePlan(user) {
   if (!user) return 'free';
   if (user.role === 'admin') return 'pro';
-  if (PAID_PLANS.includes(user.plan) && ACTIVE_STATUSES.includes(user.subscriptionStatus)) {
-    return user.plan;
+  if (!PAID_PLANS.includes(user.plan)) return 'free';
+  if (!ACTIVE_STATUSES.includes(user.subscriptionStatus)) return 'free';
+
+  if (user.currentPeriodEnd) {
+    const end = new Date(user.currentPeriodEnd).getTime();
+    if (Number.isFinite(end) && Date.now() > end + PERIOD_GRACE_MS) return 'free';
   }
-  return 'free';
+
+  return user.plan;
+}
+
+// Admins bypass caps entirely, so a finite pro override can never lock one out.
+function limitsForUser(user) {
+  if (user && user.role === 'admin') {
+    return { maxContacts: Infinity, maxDeals: Infinity };
+  }
+  return limitsFor(effectivePlan(user));
 }
 
 function isPaidPlan(plan) {
@@ -74,7 +93,9 @@ module.exports = {
   PAID_PLANS,
   ACTIVE_STATUSES,
   AMOUNT_PLAN_MAP,
+  PERIOD_GRACE_MS,
   limitsFor,
+  limitsForUser,
   effectivePlan,
   isPaidPlan,
   limitEnforcementEnabled,

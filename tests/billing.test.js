@@ -39,7 +39,7 @@ async function postWebhook(body, options = {}) {
   return { status: res.status, body: await res.json().catch(() => null) };
 }
 
-function checkoutSession(amount) {
+function checkoutSession(amount, overrides = {}) {
   return {
     type: 'checkout.session.completed',
     data: {
@@ -48,6 +48,8 @@ function checkoutSession(amount) {
         amount_total: amount,
         customer: 'cus_test_123',
         subscription: 'sub_test_123',
+        payment_status: 'paid',
+        ...overrides,
       },
     },
   };
@@ -99,6 +101,17 @@ test('a correctly signed but stale webhook is rejected', async () => {
   assert.equal(res.status, 400);
 });
 
+test('a checkout that is not paid yet does not upgrade the account', async () => {
+  process.env.STRIPE_WEBHOOK_SECRET = WEBHOOK_SECRET;
+  const res = await postWebhook(checkoutSession(2900, { payment_status: 'unpaid' }));
+  assert.equal(res.status, 200);
+  assert.equal(res.body.handled, false);
+
+  const status = await request(baseUrl, '/api/billing/status', { token });
+  assert.equal(status.body.plan, 'free');
+  assert.equal(status.body.isPaid, false);
+});
+
 test('checkout.session.completed upgrades the account to Starter', async () => {
   process.env.STRIPE_WEBHOOK_SECRET = WEBHOOK_SECRET;
   const res = await postWebhook(checkoutSession(2900));
@@ -140,6 +153,33 @@ test('a cancelled subscription drops the account back to free', async () => {
   assert.equal(status.body.plan, 'free');
   assert.equal(status.body.isPaid, false);
   assert.equal(status.body.subscriptionStatus, 'canceled');
+});
+
+test('a subscription whose period has run out stops counting as paid', async () => {
+  process.env.STRIPE_WEBHOOK_SECRET = WEBHOOK_SECRET;
+  const expired = Math.floor(Date.now() / 1000) - 3 * 24 * 60 * 60;
+
+  const res = await postWebhook({
+    type: 'customer.subscription.updated',
+    data: {
+      object: {
+        id: 'sub_test_123',
+        customer: 'cus_test_123',
+        status: 'active',
+        metadata: { userId: String(userId) },
+        current_period_end: expired,
+        items: { data: [{ price: { id: 'price_unknown', unit_amount: 2900 } }] },
+      },
+    },
+  });
+  assert.equal(res.status, 200);
+
+  const status = await request(baseUrl, '/api/billing/status', { token });
+  assert.equal(status.body.subscriptionStatus, 'active');
+  // Stripe still says the subscription is active, but its period ended days
+  // ago and no renewal arrived, so the paid plan must not stay in force.
+  assert.equal(status.body.plan, 'free');
+  assert.equal(status.body.limits.contacts, 50);
 });
 
 test('plan limits are enforced only when switched on', async () => {

@@ -2,9 +2,10 @@ const crypto = require('node:crypto');
 const { User, Contact, Deal } = require('../models');
 const {
   AMOUNT_PLAN_MAP,
+  ACTIVE_STATUSES,
   PAID_PLANS,
-  limitsFor,
   effectivePlan,
+  limitsForUser,
   isPaidPlan,
   limitEnforcementEnabled,
 } = require('../config/plans');
@@ -106,11 +107,19 @@ function customerPatch(object) {
   return patch;
 }
 
+// Card payments settle before the event arrives, but asynchronous methods can
+// complete a session while it is still unpaid, so never grant on those.
+function isPaidSession(session) {
+  return session?.payment_status === 'paid' || session?.payment_status === 'no_payment_required';
+}
+
 async function applyEvent(event) {
   const type = event?.type;
   const object = event?.data?.object || {};
 
   if (type === 'checkout.session.completed') {
+    if (!isPaidSession(object)) return { handled: false, reason: 'session is not paid yet' };
+
     const user = await findUserForEvent(object);
     if (!user) return { handled: false, reason: 'no matching user' };
 
@@ -129,18 +138,21 @@ async function applyEvent(event) {
     const user = await findUserForEvent(object);
     if (!user) return { handled: false, reason: 'no matching user' };
 
+    const status = object.status || 'active';
     const plan = resolvePlan(object);
     const patch = {
-      subscriptionStatus: object.status || 'active',
+      subscriptionStatus: status,
       ...customerPatch({ ...object, subscription: object.id }),
     };
-    if (plan) patch.plan = plan;
+    // An incomplete or past due subscription must not move an account onto a
+    // paid plan; it becomes paid once Stripe reports an active one.
+    if (plan && ACTIVE_STATUSES.includes(status)) patch.plan = plan;
     if (object.current_period_end) {
       patch.currentPeriodEnd = new Date(Number(object.current_period_end) * 1000);
     }
 
     await user.update(patch);
-    return { handled: true, plan: plan || user.plan };
+    return { handled: true, plan: patch.plan || user.plan };
   }
 
   if (type === 'customer.subscription.deleted') {
@@ -197,7 +209,7 @@ async function getStatus(req, res) {
     if (!user) return res.status(404).json({ error: 'User not found' });
 
     const plan = effectivePlan(user);
-    const limits = limitsFor(plan);
+    const limits = limitsForUser(user);
     const [contacts, deals] = await Promise.all([
       Contact.count({ where: { userId: user.id } }),
       Deal.count({ where: { userId: user.id } }),

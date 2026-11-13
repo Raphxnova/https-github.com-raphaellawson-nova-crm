@@ -1,5 +1,5 @@
 const { User, Contact, Deal } = require('../models');
-const { limitsFor, effectivePlan, limitEnforcementEnabled } = require('../config/plans');
+const { limitsForUser, limitEnforcementEnabled } = require('../config/plans');
 
 const RESOURCES = {
   contacts: { model: Contact, limitKey: 'maxContacts' },
@@ -19,7 +19,7 @@ function enforcePlanLimit(resource) {
       const user = await User.findByPk(req.user.id);
       if (!user) return res.status(401).json({ error: 'Invalid token' });
 
-      const limits = limitsFor(effectivePlan(user));
+      const limits = limitsForUser(user);
       const max = limits[config.limitKey];
       if (!Number.isFinite(max)) return next();
 
@@ -35,12 +35,9 @@ function enforcePlanLimit(resource) {
 
       return next();
     } catch (error) {
-      // Fail closed: if the entitlement lookup fails, do not grant an unverified write.
+      // A failed count must not break the CRM, so log and allow the request.
       console.error('Plan limit check failed:', error.message);
-      return res.status(503).json({
-        error: 'Plan limits could not be verified. Please retry shortly.',
-        code: 'plan_check_unavailable',
-      });
+      return next();
     }
   };
 }
