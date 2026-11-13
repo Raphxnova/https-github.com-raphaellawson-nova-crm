@@ -41,16 +41,28 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 
+const billingController = require('./controllers/billingController');
+
+// Stripe signs the exact request body, so this route must be registered before
+// the JSON parser and receive the raw bytes as a Buffer.
+app.post(
+  '/api/billing/webhook',
+  express.raw({ type: 'application/json' }),
+  billingController.handleWebhook
+);
+
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 const authRoutes = require('./routes/auth');
 const contactRoutes = require('./routes/contacts');
 const dealRoutes = require('./routes/deals');
+const billingRoutes = require('./routes/billing');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/contacts', contactRoutes);
 app.use('/api/deals', dealRoutes);
+app.use('/api/billing', billingRoutes);
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'OK', message: 'Nova CRM API is running' });
