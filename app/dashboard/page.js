@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\\/$/, '');
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
 const AGENTS = [
   { id: 'coding', label: 'Coding Agent', description: 'Code review and change proposals; no repository writes or execution.' },
   { id: 'research', label: 'Research Agent', description: 'Analyze source material you provide; no live web search.' },
