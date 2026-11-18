@@ -22,7 +22,7 @@ router.get('/status', asyncHandler(async (req, res) => {
       where: { userId: req.user.id },
       order: [['created_at', 'DESC']],
       limit: 10,
-      attributes: ['id', 'agent', 'status', 'provider', 'created_at'],
+      attributes: ['id', 'agent', 'status', 'provider', 'errorCode', 'created_at'],
     });
   } catch {
     database = 'unavailable';
