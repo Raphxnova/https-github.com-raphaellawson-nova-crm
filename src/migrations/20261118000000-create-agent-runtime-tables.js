@@ -1,7 +1,7 @@
 const { DataTypes } = require('sequelize');
 
 module.exports = {
-  async up(queryInterface) {
+  async up(queryInterface, _Sequelize, { transaction } = {}) {
     await queryInterface.createTable('agent_runs', {
       id: { type: DataTypes.BIGINT, allowNull: false, autoIncrement: true, primaryKey: true },
       user_id: {
@@ -22,9 +22,9 @@ module.exports = {
       error_code: { type: DataTypes.STRING(80), allowNull: true },
       created_at: { type: DataTypes.DATE, allowNull: false, defaultValue: DataTypes.NOW },
       updated_at: { type: DataTypes.DATE, allowNull: false, defaultValue: DataTypes.NOW },
-    });
+    }, { transaction });
     await queryInterface.addIndex('agent_runs', ['user_id', 'created_at'], {
-      name: 'agent_runs_user_created_at_idx',
+      name: 'agent_runs_user_created_at_idx', transaction,
     });
 
     await queryInterface.createTable('agent_memories', {
@@ -40,16 +40,16 @@ module.exports = {
       category: { type: DataTypes.STRING(40), allowNull: false, defaultValue: 'general' },
       created_at: { type: DataTypes.DATE, allowNull: false, defaultValue: DataTypes.NOW },
       updated_at: { type: DataTypes.DATE, allowNull: false, defaultValue: DataTypes.NOW },
-    });
+    }, { transaction });
     await queryInterface.addIndex('agent_memories', ['user_id', 'created_at'], {
-      name: 'agent_memories_user_created_at_idx',
+      name: 'agent_memories_user_created_at_idx', transaction,
     });
   },
 
-  async down(queryInterface) {
-    await queryInterface.dropTable('agent_memories');
-    await queryInterface.dropTable('agent_runs');
-    await queryInterface.sequelize.query('DROP TYPE IF EXISTS "enum_agent_runs_status";');
-    await queryInterface.sequelize.query('DROP TYPE IF EXISTS "enum_agent_runs_agent";');
+  async down(queryInterface, _Sequelize, { transaction } = {}) {
+    await queryInterface.dropTable('agent_memories', { transaction });
+    await queryInterface.dropTable('agent_runs', { transaction });
+    await queryInterface.sequelize.query('DROP TYPE IF EXISTS "enum_agent_runs_status";', { transaction });
+    await queryInterface.sequelize.query('DROP TYPE IF EXISTS "enum_agent_runs_agent";', { transaction });
   },
 };

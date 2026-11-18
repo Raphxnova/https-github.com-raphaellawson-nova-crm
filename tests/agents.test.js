@@ -15,6 +15,7 @@ let baseUrl;
 let aliceToken;
 let bobToken;
 let originalFetch;
+let originalOpenAiKey;
 
 async function createUser(email) {
   assert.equal((await registerUser(baseUrl, email)).status, 201);
@@ -29,6 +30,8 @@ test.before(async () => {
 
 test.after(async () => {
   global.fetch = originalFetch;
+  if (originalOpenAiKey === undefined) delete process.env.OPENAI_API_KEY;
+  else process.env.OPENAI_API_KEY = originalOpenAiKey;
   await stopServer(server);
 });
 
@@ -55,7 +58,7 @@ test('memory creation, listing, and deletion are isolated to the owner', async (
     method: 'DELETE', token: bobToken,
   });
   assert.equal(bobDelete.status, 404);
-  assert.equal((await AgentMemory.count({ where: { id } })), 1);
+  assert.equal(await AgentMemory.count({ where: { id } }), 1);
 
   const aliceDelete = await request(baseUrl, `/api/agents/memory/${id}`, {
     method: 'DELETE', token: aliceToken,
@@ -100,6 +103,7 @@ test('invalid run input and unsupported agents return client errors without call
 
 test('provider failures are sanitized and recorded in user run history', async () => {
   originalFetch = global.fetch;
+  originalOpenAiKey = process.env.OPENAI_API_KEY;
   process.env.OPENAI_API_KEY = 'test-key-not-real';
   global.fetch = async () => new Response('upstream failure secret', { status: 503 });
 

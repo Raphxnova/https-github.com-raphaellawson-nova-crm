@@ -20,13 +20,11 @@ router.get('/status', asyncHandler(async (req, res) => {
     await sequelize.authenticate();
     recentRuns = await AgentRun.findAll({
       where: { userId: req.user.id },
-      order: [['createdAt', 'DESC']],
+      order: [['created_at', 'DESC']],
       limit: 10,
-      attributes: ['id', 'agent', 'status', 'provider', 'createdAt'],
+      attributes: ['id', 'agent', 'status', 'provider', 'created_at'],
     });
-  } catch (error) {
-    // Status remains useful when the database is unavailable; avoid exposing
-    // driver details while keeping connectivity distinct from agent capability.
+  } catch {
     database = 'unavailable';
     return res.status(503).json({
       error: 'Agent status unavailable',
@@ -49,7 +47,7 @@ router.get('/status', asyncHandler(async (req, res) => {
 router.get('/memory', asyncHandler(async (req, res) => {
   const memories = await AgentMemory.findAll({
     where: { userId: req.user.id },
-    order: [['createdAt', 'DESC']],
+    order: [['created_at', 'DESC']],
     limit: 100,
   });
   return res.json({ memories });
@@ -128,7 +126,7 @@ router.post('/:agent/run', asyncHandler(async (req, res) => {
   const model = process.env.AGENT_MODEL || (provider === 'openrouter' ? 'openai/gpt-4o-mini' : 'gpt-4o-mini');
   const memories = await AgentMemory.findAll({
     where: { userId: req.user.id },
-    order: [['createdAt', 'DESC']],
+    order: [['created_at', 'DESC']],
     limit: 8,
   });
   const system = `You are the ${agents[agent].name} in Nova. ${agents[agent].description} Never claim actions you did not perform. Do not send messages, call people, charge money, execute code, access external systems, or change customer records. Return concise actionable output. User-approved memory context: ${memories.map((memory) => memory.content).join('\n')}`;
@@ -174,8 +172,6 @@ router.post('/:agent/run', asyncHandler(async (req, res) => {
     return res.status(502).json({ error: 'Agent run failed', code });
   }
 
-  // Keep persistence outside the provider catch: a database failure must be
-  // handled as a database error, not mislabeled as a provider failure.
   await AgentRun.create({
     userId: req.user.id,
     agent,
