@@ -18,8 +18,6 @@ const allowedOrigins = (process.env.CORS_ORIGIN || '')
 if (process.env.NODE_ENV === 'production' && allowedOrigins.length === 0) {
   throw new Error('CORS_ORIGIN must be set in production before starting the API.');
 }
-
-// The API is deployed behind one trusted platform proxy in production.
 if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(helmet());
@@ -30,31 +28,26 @@ app.use(rateLimit({
   legacyHeaders: false,
   message: { error: 'Too many requests. Please try again later.' },
 }));
-
 app.use(cors({
   origin(origin, callback) {
-    if (!origin) return callback(null, true);
-    if (allowedOrigins.includes(origin)) return callback(null, true);
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
     return callback(new Error('Origin is not allowed by CORS'));
   },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
-
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 const authRoutes = require('./routes/auth');
 const contactRoutes = require('./routes/contacts');
 const dealRoutes = require('./routes/deals');
-
+const agentRoutes = require('./routes/agents');
 app.use('/api/auth', authRoutes);
 app.use('/api/contacts', contactRoutes);
 app.use('/api/deals', dealRoutes);
-
-app.get('/api/health', (_req, res) => {
-  res.json({ status: 'OK', message: 'Nova CRM API is running' });
-});
+app.use('/api/agents', agentRoutes);
+app.get('/api/health', (_req, res) => res.json({ status: 'OK', message: 'Nova CRM API is running' }));
 
 app.use((err, _req, res, _next) => {
   if (err.message === 'Origin is not allowed by CORS') {
@@ -71,13 +64,16 @@ app.use((err, _req, res, _next) => {
 });
 
 const PORT = Number(process.env.PORT || 4000);
-
 async function start() {
   await sequelize.authenticate();
-  await sequelize.sync({ alter: process.env.NODE_ENV === 'development' });
-  app.listen(PORT, () => {
-    console.log(`Nova CRM API listening on port ${PORT}`);
-  });
+
+  // Production schema changes are applied explicitly with `npm run db:migrate`.
+  // Sync remains available only for local development and isolated test setup.
+  if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') {
+    await sequelize.sync({ alter: process.env.NODE_ENV === 'development' });
+  }
+
+  app.listen(PORT, () => console.log(`Nova CRM API listening on port ${PORT}`));
 }
 
 if (require.main === module) {
