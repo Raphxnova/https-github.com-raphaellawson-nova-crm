@@ -155,7 +155,7 @@ export default function DashboardPage() {
             {status.recentRuns.map((run) => <article className="agent-history-item" key={run.id}>
               <div><strong>{run.agent}</strong><span>{formatDate(run.created_at)}</span></div>
               <span className={`agent-run-status ${run.status === 'succeeded' ? 'is-success' : 'is-failed'}`}>{run.status}</span>
-              <small>{run.provider || 'local'}{run.error_code ? ` · ${run.error_code}` : ''}</small>
+              <small>{run.provider || 'local'}{run.errorCode ? ` · ${run.errorCode}` : ''}</small>
             </article>)}
           </div>
         ) : <div className="dashboard-notice"><strong>{status ? 'No agent runs yet' : 'Run history unavailable'}</strong><p>{status ? 'Your completed and failed agent runs will appear here.' : 'Refresh the runtime status after the API connection is available.'}</p></div>}
