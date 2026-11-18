@@ -54,7 +54,6 @@ export default function DashboardPage() {
     try {
       const data = await apiRequest('/api/agents/status', activeToken);
       setStatus(data);
-      setError('');
     } catch (requestError) {
       setError(requestError.message || 'Could not load agent status.');
     } finally {
