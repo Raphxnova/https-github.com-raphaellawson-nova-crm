@@ -105,18 +105,27 @@ test('provider failures are sanitized and recorded in user run history', async (
   originalFetch = global.fetch;
   originalOpenAiKey = process.env.OPENAI_API_KEY;
   process.env.OPENAI_API_KEY = 'test-key-not-real';
-  global.fetch = async () => new Response('upstream failure secret', { status: 503 });
+  global.fetch = async (url, options) => {
+    // Keep the test's HTTP request pointed at the local API; only stub the
+    // outbound model-provider request made by the agent runtime.
+    if (String(url).startsWith(baseUrl)) return originalFetch(url, options);
+    return new Response('upstream failure secret', { status: 503 });
+  };
 
-  const failed = await request(baseUrl, '/api/agents/coding/run', {
-    method: 'POST', token: aliceToken, body: { prompt: 'Review this code' },
-  });
-  assert.equal(failed.status, 502);
-  assert.equal(failed.body.code, 'PROVIDER_503');
-  assert.doesNotMatch(JSON.stringify(failed.body), /secret/);
+  try {
+    const failed = await request(baseUrl, '/api/agents/coding/run', {
+      method: 'POST', token: aliceToken, body: { prompt: 'Review this code' },
+    });
+    assert.equal(failed.status, 502);
+    assert.equal(failed.body.code, 'PROVIDER_503');
+    assert.doesNotMatch(JSON.stringify(failed.body), /secret/);
 
-  const history = await AgentRun.findOne({ where: { userId: 1, agent: 'coding' } });
-  assert.equal(history.status, 'failed');
-  assert.equal(history.errorCode, 'PROVIDER_503');
+    const history = await AgentRun.findOne({ where: { userId: 1, agent: 'coding' } });
+    assert.equal(history.status, 'failed');
+    assert.equal(history.errorCode, 'PROVIDER_503');
+  } finally {
+    global.fetch = originalFetch;
+  }
 });
 
 test('database failures in async handlers become safe HTTP responses, not rejected requests', async () => {
