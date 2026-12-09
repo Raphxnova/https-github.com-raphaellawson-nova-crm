@@ -34,8 +34,9 @@ function checkoutUrl(plan, userId) {
   return `${link}${separator}client_reference_id=${encodeURIComponent(userId)}`;
 }
 
-function limitLabel(value) {
-  return typeof value === 'number' ? String(value) : 'Unlimited';
+function limitLabel(value, limitsEnabled) {
+  if (typeof value !== 'number') return 'Unlimited';
+  return limitsEnabled === false ? `${value} (not enforced)` : String(value);
 }
 
 function dateLabel(value) {
@@ -155,23 +156,29 @@ export default function DashboardPage() {
               <div className="mini">
                 <small>Contacts</small>
                 <b>
-                  {billing.usage.contacts} / {limitLabel(billing.limits.contacts)}
+                  {billing.usage.contacts} /{' '}
+                  {limitLabel(billing.limits.contacts, billing.limitsEnabled)}
                 </b>
               </div>
               <div className="mini">
                 <small>Deals</small>
                 <b>
-                  {billing.usage.deals} / {limitLabel(billing.limits.deals)}
+                  {billing.usage.deals} /{' '}
+                  {limitLabel(billing.limits.deals, billing.limitsEnabled)}
                 </b>
               </div>
             </div>
           )}
 
-          {billing?.isPaid ? (
+          {billing?.subscriptionStatus === 'past_due' ? (
             <p className="auth-copy">
-              {billing.subscriptionStatus === 'past_due'
-                ? 'Your last payment did not go through. Update your card to keep your plan.'
-                : `Your plan is active${renewal ? ` and renews on ${renewal}` : ''}. Email support@nova-crm.com to change or cancel it.`}
+              Your last payment did not go through. Email{' '}
+              <a href="mailto:support@nova-crm.com">support@nova-crm.com</a> for help updating your
+              payment details.
+            </p>
+          ) : billing?.isPaid ? (
+            <p className="auth-copy">
+              {`Your plan is active${renewal ? ` and renews on ${renewal}` : ''}. Email support@nova-crm.com to change or cancel it.`}
             </p>
           ) : (
             <div className="billing-actions">
