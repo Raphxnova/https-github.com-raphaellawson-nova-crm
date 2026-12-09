@@ -43,10 +43,12 @@ const authRoutes = require('./routes/auth');
 const contactRoutes = require('./routes/contacts');
 const dealRoutes = require('./routes/deals');
 const agentRoutes = require('./routes/agents');
+const researchRoutes = require('./routes/research');
 app.use('/api/auth', authRoutes);
 app.use('/api/contacts', contactRoutes);
 app.use('/api/deals', dealRoutes);
 app.use('/api/agents', agentRoutes);
+app.use('/api/research', researchRoutes);
 app.get('/api/health', (_req, res) => res.json({ status: 'OK', message: 'Nova CRM API is running' }));
 
 app.use((err, _req, res, _next) => {
