@@ -105,7 +105,10 @@ test('provider failures are sanitized and recorded in user run history', async (
   originalFetch = global.fetch;
   originalOpenAiKey = process.env.OPENAI_API_KEY;
   process.env.OPENAI_API_KEY = 'test-key-not-real';
-  global.fetch = async () => new Response('upstream failure secret', { status: 503 });
+  global.fetch = async (url, options) => {
+    if (String(url).startsWith(baseUrl)) return originalFetch(url, options);
+    return new Response('upstream failure secret', { status: 503 });
+  };
 
   const failed = await request(baseUrl, '/api/agents/coding/run', {
     method: 'POST', token: aliceToken, body: { prompt: 'Review this code' },
