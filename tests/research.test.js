@@ -47,6 +47,7 @@ test('research endpoints require authentication and reject unsafe scrape URLs', 
 test('authenticated search returns normalized Firecrawl results without exposing credentials', async () => {
   process.env.FIRECRAWL_API_KEY = 'fc-test-key';
   global.fetch = async (url, options) => {
+    if (String(url).startsWith(baseUrl)) return originalFetch(url, options);
     assert.equal(url, 'https://api.firecrawl.dev/v2/search');
     assert.equal(options.headers.Authorization, 'Bearer fc-test-key');
     return new Response(JSON.stringify({
@@ -70,6 +71,7 @@ test('research agent searches with Firecrawl and passes source evidence to the m
   process.env.OPENAI_API_KEY = 'openai-test-key';
   let modelRequestBody;
   global.fetch = async (url, options) => {
+    if (String(url).startsWith(baseUrl)) return originalFetch(url, options);
     if (url === 'https://api.firecrawl.dev/v2/search') {
       return new Response(JSON.stringify({
         success: true,
