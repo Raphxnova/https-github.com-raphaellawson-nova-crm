@@ -17,7 +17,7 @@ let token;
 let userId;
 
 function sign(body, { secret = WEBHOOK_SECRET, timestamp } = {}) {
-  const payload = JSON.stringify(body);
+  const payload = typeof body === 'string' ? body : JSON.stringify(body);
   const t = timestamp ?? Math.floor(Date.now() / 1000);
   const signature = crypto
     .createHmac('sha256', secret)
@@ -219,4 +219,67 @@ test('plan limits are enforced only when switched on', async () => {
     body: { ...contact, email: 'grace@acme.test' },
   });
   assert.equal(after.status, 201);
+});
+
+test('a signed malformed JSON body reaches the webhook validation', async (t) => {
+  const previous = process.env.STRIPE_WEBHOOK_SECRET;
+  t.after(() => {
+    if (previous === undefined) delete process.env.STRIPE_WEBHOOK_SECRET;
+    else process.env.STRIPE_WEBHOOK_SECRET = previous;
+  });
+  process.env.STRIPE_WEBHOOK_SECRET = WEBHOOK_SECRET;
+
+  const res = await postWebhook('{"type":');
+  assert.deepEqual(res, { status: 400, body: { error: 'Invalid webhook payload' } });
+});
+
+test('billing status requires authentication', async () => {
+  const res = await request(baseUrl, '/api/billing/status');
+  assert.equal(res.status, 401);
+});
+
+test('the deal cap and billing usage count only the signed-in account’s rows', async (t) => {
+  const overrides = { ENABLE_PLAN_LIMITS: 'true', PLAN_FREE_MAX_DEALS: '1' };
+  for (const [key, value] of Object.entries(overrides)) {
+    const previous = process.env[key];
+    process.env[key] = value;
+    t.after(() => {
+      if (previous === undefined) delete process.env[key];
+      else process.env[key] = previous;
+    });
+  }
+
+  async function createAccount(email) {
+    const registration = await registerUser(baseUrl, email);
+    assert.equal(registration.status, 201);
+    const login = await loginUser(baseUrl, email);
+    assert.equal(login.status, 200);
+    return login.body.token;
+  }
+
+  const firstToken = await createAccount('first-deal-owner@example.com');
+  const secondToken = await createAccount('second-deal-owner@example.com');
+  const createDeal = (ownerToken, title) => request(baseUrl, '/api/deals', {
+    method: 'POST',
+    token: ownerToken,
+    body: { title, value: 100 },
+  });
+
+  assert.equal((await createDeal(firstToken, 'First workspace deal')).status, 201);
+  const blocked = await createDeal(firstToken, 'Over the cap');
+  assert.equal(blocked.status, 402);
+  assert.equal(blocked.body.code, 'plan_limit_reached');
+  assert.equal(blocked.body.resource, 'deals');
+  assert.equal(blocked.body.limit, 1);
+
+  const secondStatus = await request(baseUrl, '/api/billing/status', { token: secondToken });
+  assert.equal(secondStatus.status, 200);
+  assert.deepEqual(secondStatus.body.usage, { contacts: 0, deals: 0 });
+  assert.equal((await createDeal(secondToken, 'Second workspace deal')).status, 201);
+
+  const firstStatus = await request(baseUrl, '/api/billing/status', { token: firstToken });
+  assert.equal(firstStatus.status, 200);
+  assert.equal(firstStatus.body.limitsEnabled, true);
+  assert.equal(firstStatus.body.limits.deals, 1);
+  assert.deepEqual(firstStatus.body.usage, { contacts: 0, deals: 1 });
 });
