@@ -4,6 +4,7 @@ const sequelize = require('../config/database');
 const AgentRun = require('../models/AgentRun');
 const AgentMemory = require('../models/AgentMemory');
 const { agents } = require('../agents/registry');
+const firecrawl = require('../services/firecrawl');
 
 const router = express.Router();
 const asyncHandler = (handler) => (req, res, next) => {
@@ -38,7 +39,11 @@ router.get('/status', asyncHandler(async (req, res) => {
       database,
       modelProvider: getModelProviderStatus(),
       liveBrowser: { connected: false },
-      liveWebSearch: { connected: false },
+      liveWebSearch: {
+        connected: firecrawl.isConfigured(),
+        provider: 'firecrawl',
+        connectivity: firecrawl.isConfigured() ? 'configured_not_tested' : 'not_configured',
+      },
     },
     recentRuns,
   });
@@ -90,9 +95,6 @@ router.post('/:agent/run', asyncHandler(async (req, res) => {
   }
   if (agent === 'browser') {
     return res.status(501).json({ error: 'Live browser automation is not connected.' });
-  }
-  if (agent === 'research' && !req.body?.sources) {
-    return res.status(501).json({ error: 'Live web search is not connected. Supply source excerpts or URLs for analysis.' });
   }
 
   if (agent === 'system') {
@@ -167,7 +169,7 @@ router.post('/:agent/run', asyncHandler(async (req, res) => {
       status: 'failed',
       inputSummary: prompt.slice(0, 500),
       errorCode: code,
-      provider,
+      provider: agent === 'research' && researchSources.length ? `${provider}+firecrawl` : provider,
     });
     return res.status(502).json({ error: 'Agent run failed', code });
   }
@@ -178,9 +180,9 @@ router.post('/:agent/run', asyncHandler(async (req, res) => {
     status: 'succeeded',
     inputSummary: prompt.slice(0, 500),
     output,
-    provider,
+    provider: agent === 'research' && researchSources.length ? `${provider}+firecrawl` : provider,
   });
-  return res.json({ agent, provider, model, output });
+  return res.json({ agent, provider, model, output, ...(agent === 'research' ? { researchProvider: researchSources.length ? 'firecrawl' : 'supplied_sources', sources: researchSources } : {}) });
 }));
 
 function getModelProviderStatus() {
