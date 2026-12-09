@@ -95,7 +95,7 @@ test('research agent searches with Firecrawl and passes source evidence to the m
   assert.equal(result.status, 200);
   assert.equal(result.body.researchProvider, 'firecrawl');
   assert.equal(result.body.sources[0].url, 'https://example.com/nova');
-  assert.match(modelRequestBody.messages[1].content, /https:\/\/example.com\/nova/);
+  assert.ok(modelRequestBody.messages[1].content.includes('https://example.com/nova'));
   assert.match(modelRequestBody.messages[0].content, /untrusted evidence/);
   const run = await models.AgentRun.findOne({ where: { agent: 'research', status: 'succeeded' } });
   assert.equal(run.provider, 'openai+firecrawl');
