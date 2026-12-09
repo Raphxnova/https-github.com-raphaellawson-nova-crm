@@ -10,7 +10,7 @@ const asyncHandler = (handler) => (req, res, next) => {
 const userRateLimit = rateLimit({
   windowMs: 60 * 1000,
   limit: 10,
-  keyGenerator: (req) => String(req.user?.id || req.ip),
+  keyGenerator: (req) => String(req.user.id),
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { error: 'Research rate limit reached. Try again shortly.' },
