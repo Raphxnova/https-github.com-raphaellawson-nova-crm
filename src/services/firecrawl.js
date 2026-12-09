@@ -62,7 +62,7 @@ async function request(path, payload) {
 }
 
 function normalizeSearchResults(body) {
-  const results = body?.data?.web || body?.web || [];
+  const results = Array.isArray(body?.data?.web) ? body.data.web : Array.isArray(body?.web) ? body.web : [];
   return results.slice(0, 5).map((item) => ({
     title: typeof item.title === 'string' ? item.title.slice(0, 300) : '',
     url: typeof item.url === 'string' ? item.url : '',
@@ -114,6 +114,7 @@ async function scrape(url) {
     formats: ['markdown'],
     onlyMainContent: true,
     maxAge: 86400000,
+    lockdown: true,
   });
   const data = body?.data || body;
   const markdown = typeof data?.markdown === 'string' ? data.markdown.slice(0, 30000) : '';
