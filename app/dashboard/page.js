@@ -180,7 +180,7 @@ export default function DashboardPage() {
             <p className="auth-copy">
               {`Your plan is active${renewal ? ` and renews on ${renewal}` : ''}. Email support@nova-crm.com to change or cancel it.`}
             </p>
-          ) : (
+          ) : !loadingBilling && !billingError && billing?.isPaid === false ? (
             <div className="billing-actions">
               <a className="btn btn-secondary" href={checkoutUrl('starter', user?.id)}>
                 Upgrade to Starter · €29/mo
@@ -189,7 +189,7 @@ export default function DashboardPage() {
                 Upgrade to Pro · €79/mo
               </a>
             </div>
-          )}
+          ) : null}
 
           {billingError && (
             <p className="auth-message" role="alert">
