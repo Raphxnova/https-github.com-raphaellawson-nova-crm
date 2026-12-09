@@ -29,3 +29,11 @@ services:
         value: Europe/Berlin
       - key: CORS_ORIGIN
         sync: false
+      - key: FIRECRAWL_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: AGENT_MODEL
+        value: openai/gpt-4o-mini
