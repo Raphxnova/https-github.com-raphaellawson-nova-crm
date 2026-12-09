@@ -6,7 +6,7 @@ This repository contains a Next.js frontend and a separate Express/PostgreSQL AP
 
 1. In Render, create a Blueprint and select this repository and the `copilot/add-raphxnova-chat` branch (or the branch you merge these deployment files into).
 2. Render reads `render.yaml` to create the API service and PostgreSQL database. Review the selected service/database plans and their current prices before confirming; plans and availability depend on your Render account and may change.
-3. When prompted for `CORS_ORIGIN`, enter the exact browser origin of the Vercel site, for example `https://your-nova-app.vercel.app` (no trailing slash). If you have not deployed Vercel yet, use Render's dashboard to set it after step 2, then redeploy/restart the API.
+3. When prompted for `CORS_ORIGIN`, enter the exact browser origin of the Vercel site, for example `https://your-nova-app.vercel.app` (no trailing slash). If you have not deployed Vercel yet, use Render's dashboard to set it after step 2, then redeploy/restart the API.\n4. Add `FIRECRAWL_API_KEY` and at least one model-provider secret (`OPENROUTER_API_KEY` or `OPENAI_API_KEY`) in Render's secret environment settings. These are server-only secrets; never add them to Vercel `NEXT_PUBLIC_*` variables or commit them to Git.
 4. Wait for the API health check to pass at `https://<render-api-host>/api/health`. It should return JSON with `status: "OK"`.
 
 Render generates `JWT_SECRET` and connects the managed PostgreSQL database through `DATABASE_URL`. Keep these values in Render's environment settings; never put real credentials in this repository. If the Blueprint cannot resolve an environment variable or a plan is unavailable, create the service/database in the Render dashboard using the same build/start commands and environment variables described here.
@@ -20,7 +20,7 @@ Render generates `JWT_SECRET` and connects the managed PostgreSQL database throu
 
 ## 3. Smoke-test
 
-- Open `https://<render-api-host>/api/health` and confirm the API responds.
+- Open `https://<render-api-host>/api/health` and confirm the API responds.\n- Sign in and call `GET /api/research/status`; it should report Firecrawl as configured after the secret is saved (configuration is not proof of a successful upstream request).\n- Run a bounded `POST /api/research/search` test and then a Research Agent test; confirm the response includes source URLs.
 - Create a test account at the Vercel site's `/signup`, sign in at `/login`, and confirm the browser reaches `/dashboard`.
 - Check the Render service logs and browser network console if a request fails. Do not share passwords, JWTs, database URLs, or API keys in issue reports.
 
@@ -37,7 +37,7 @@ Deployment does not make Nova revenue-ready by itself. The current dashboard is 
 - `DATABASE_URL`: supplied from the Render PostgreSQL database by the Blueprint.
 - `DB_TIMEZONE=Europe/Berlin`
 - `CORS_ORIGIN`: exact frontend origin, no trailing slash.
-- `PORT`: Render supplies this for the web service; the API defaults to 4000 when running locally.
+- `PORT`: Render supplies this for the web service; the API defaults to 4000 when running locally.\n- `FIRECRAWL_API_KEY`: Firecrawl API key, server-side only.\n- `OPENROUTER_API_KEY` or `OPENAI_API_KEY`: at least one AI model provider key for the Research Agent and other model-backed agents.\n- `AGENT_MODEL`: optional model override; defaults to `openai/gpt-4o-mini` with OpenRouter or `gpt-4o-mini` with OpenAI.
 
 ### Vercel frontend
 
