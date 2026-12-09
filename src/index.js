@@ -52,6 +52,9 @@ app.use('/api/research', researchRoutes);
 app.get('/api/health', (_req, res) => res.json({ status: 'OK', message: 'Nova CRM API is running' }));
 
 app.use((err, _req, res, _next) => {
+  if (err?.name === 'FirecrawlError') {
+    return res.status(err.status || 502).json({ error: 'Research provider request failed', code: err.code || 'FIRECRAWL_REQUEST_FAILED' });
+  }
   if (err.message === 'Origin is not allowed by CORS') {
     return res.status(403).json({ error: 'Origin is not allowed' });
   }
