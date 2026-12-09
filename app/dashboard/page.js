@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import './billing.css';
+import '../billing.css';
 
 const CHECKOUT_LINKS = {
   starter: 'https://buy.stripe.com/bJeaEY8B63YB1B1fnE1kA02',
