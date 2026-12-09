@@ -9,10 +9,10 @@ const agents = {
   },
   research: {
     name: 'Research Agent',
-    mode: 'supplied-sources',
-    description: 'Analyzes supplied sources and labels unverified claims. Live web search is not connected.',
-    capabilities: ['analyze_supplied_sources'],
-    limitations: ['no_live_web_search', 'no_source_fetching'],
+    mode: 'live-web-research',
+    description: 'Searches the public web through Firecrawl, analyzes supplied sources, and cites source URLs. Search requires FIRECRAWL_API_KEY.',
+    capabilities: ['firecrawl_web_search', 'analyze_supplied_sources', 'source_citations'],
+    limitations: ['no_authenticated_private_web_access', 'no_automatic_external_actions'],
     requiresModelProvider: true,
   },
   memory: {
